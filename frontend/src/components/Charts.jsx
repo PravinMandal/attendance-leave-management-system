@@ -1,8 +1,8 @@
 export const TREND_COLORS = {
-  present: '#0f8a63',
-  half_day: '#e0a13a',
-  on_leave: '#5578d4',
-  absent: '#e39a95',
+  present: '#111111',
+  half_day: '#8a8a8a',
+  on_leave: '#c2c2c2',
+  absent: '#e6e6e6',
 };
 
 const TREND_LABELS = {

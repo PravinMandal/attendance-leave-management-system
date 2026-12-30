@@ -32,12 +32,6 @@ import {
   monthLabel,
 } from '../../utils/format.js';
 
-function pctColor(pct) {
-  if (pct >= 90) return '#0f8a63';
-  if (pct >= 75) return '#d39224';
-  return '#c04949';
-}
-
 export default function Reports() {
   const toast = useToast();
   const [month, setMonth] = useState(currentMonthISO());
@@ -238,32 +232,29 @@ export default function Reports() {
                 <div className="card-title">Daily attendance trend</div>
                 <div className="card-sub">How the team was distributed each day of {monthLabel(month)}</div>
               </div>
-              <span className="stat-icon tone-lime" style={{ width: 36, height: 36, borderRadius: 10 }}>
-                <BarChart3 size={18} />
-              </span>
             </div>
             {trendData.length ? (
               <>
                 <div className="chart-box" style={{ height: 244 }}>
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={trendData} margin={{ top: 8, right: 4, left: -20, bottom: 0 }} barCategoryGap="22%">
-                      <CartesianGrid vertical={false} stroke="#eeece5" strokeDasharray="3 3" />
+                      <CartesianGrid vertical={false} stroke="#ececec" strokeDasharray="3 3" />
                       <XAxis
                         dataKey="day"
                         tickLine={false}
                         axisLine={false}
-                        tick={{ fontSize: 10.5, fill: '#71807a' }}
+                        tick={{ fontSize: 10.5, fill: '#7a7a7a' }}
                         interval="preserveStartEnd"
                         minTickGap={6}
                       />
                       <YAxis
                         tickLine={false}
                         axisLine={false}
-                        tick={{ fontSize: 11, fill: '#71807a' }}
+                        tick={{ fontSize: 11, fill: '#7a7a7a' }}
                         allowDecimals={false}
                         width={38}
                       />
-                      <Tooltip content={<TrendTooltip />} cursor={{ fill: 'rgba(15, 138, 99, 0.05)' }} />
+                      <Tooltip content={<TrendTooltip />} cursor={{ fill: 'rgba(0, 0, 0, 0.04)' }} />
                       <Bar dataKey="present" stackId="a" fill={TREND_COLORS.present} />
                       <Bar dataKey="half_day" stackId="a" fill={TREND_COLORS.half_day} />
                       <Bar dataKey="on_leave" stackId="a" fill={TREND_COLORS.on_leave} />
@@ -338,7 +329,7 @@ export default function Reports() {
                           </div>
                         </td>
                         <td className="tabular">{row.working_days}</td>
-                        <td className="tabular cell-strong" style={{ color: 'var(--primary-strong)' }}>
+                        <td className="tabular cell-strong">
                           {row.present_days}
                         </td>
                         <td className="tabular">{row.half_days}</td>
@@ -353,7 +344,7 @@ export default function Reports() {
                             <div className="progress">
                               <div
                                 className="progress-fill"
-                                style={{ width: `${Math.min(100, row.attendance_percentage)}%`, background: pctColor(row.attendance_percentage) }}
+                                style={{ width: `${Math.min(100, row.attendance_percentage)}%` }}
                               />
                             </div>
                             <span className="progress-value">{row.attendance_percentage}%</span>

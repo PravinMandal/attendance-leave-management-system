@@ -144,6 +144,7 @@ The login page has **Admin demo** and **Employee demo** buttons that fill these 
 - **Attendance percentage**: `(present + 0.5 × half_days) / working_days × 100`, where working days are Mon–Fri between `max(month start, join date)` and `min(month end, today)`. Weekend check-ins count toward total hours but not toward the percentage.
 - **Absent days**: working days not covered by present, half day or approved leave.
 - All dates and times use the server's local timezone.
+- The login session is stored per browser tab (`sessionStorage`), so you can be signed in as an employee in one tab and as an admin in another.
 
 ## API overview
 

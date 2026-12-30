@@ -1,39 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  BarChart3,
-  CalendarCheck,
-  CalendarOff,
-  CheckCircle2,
-  Clock3,
-  Hourglass,
-  Info,
-  LogIn,
-  LogOut,
-  Plus,
-  Sparkles,
-} from 'lucide-react';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api, apiErrorMessage } from '../../api/client.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
-import Avatar from '../../components/Avatar.jsx';
-import StatCard from '../../components/StatCard.jsx';
 import StatusPill from '../../components/StatusPill.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import { LoadingBlock, Spinner } from '../../components/Loading.jsx';
 import {
   currentMonthISO,
-  formatDateLong,
   formatDateRange,
   formatDateShort,
   formatDay,
@@ -73,8 +48,10 @@ function HoursTooltip({ active, payload }) {
     <div className="chart-tooltip">
       <div className="chart-tooltip-title">{item.label}</div>
       <div className="chart-tooltip-row">
-        <span className="chart-tooltip-dot" style={{ background: '#0f8a63' }} />
-        <span>{formatMinutes(item.minutes)} logged</span>
+        <span className="chart-tooltip-dot" style={{ background: '#111111' }} />
+        <span>
+          {formatMinutes(item.minutes)} logged
+        </span>
       </div>
     </div>
   );
@@ -134,7 +111,7 @@ export default function EmployeeDashboard() {
     try {
       const response = await api.post('/attendance/check-in');
       setToday((current) => ({ ...current, record: response.data.record }));
-      toast.success('Checked in successfully. Have a great day!');
+      toast.success('Checked in successfully.');
       loadMonth().catch(() => {});
     } catch (error) {
       toast.error(apiErrorMessage(error, 'Unable to check in right now.'));
@@ -149,7 +126,7 @@ export default function EmployeeDashboard() {
     try {
       const response = await api.post('/attendance/check-out');
       setToday((current) => ({ ...current, record: response.data.record }));
-      toast.success(`Checked out — ${formatMinutes(response.data.record.worked_minutes)} logged today.`);
+      toast.success(`Checked out. ${formatMinutes(response.data.record.worked_minutes)} logged today.`);
       loadMonth().catch(() => {});
     } catch (error) {
       toast.error(apiErrorMessage(error, 'Unable to check out right now.'));
@@ -170,12 +147,6 @@ export default function EmployeeDashboard() {
     attendance_percentage: 0,
   };
 
-  const counts = useMemo(() => {
-    const base = { pending: 0, approved: 0, rejected: 0, cancelled: 0 };
-    for (const leave of leaves) base[leave.status] = (base[leave.status] || 0) + 1;
-    return base;
-  }, [leaves]);
-
   const chartData = useMemo(() => {
     const records = monthData?.records || [];
     return records
@@ -194,36 +165,29 @@ export default function EmployeeDashboard() {
   const recentLeaves = leaves.slice(0, 3);
 
   const liveElapsedMs = isCheckedIn ? now.getTime() - (parseLocalDateTime(record.check_in)?.getTime() || now.getTime()) : 0;
-  const liveMinutes = Math.max(0, Math.floor(liveElapsedMs / 60000));
   const attendancePct = summary.attendance_percentage;
-  const ringColor = attendancePct >= 90 ? '#0f8a63' : attendancePct >= 75 ? '#d39224' : '#c04949';
 
   if (loading) {
     return (
       <div className="card">
-        <LoadingBlock label="Preparing your dashboard..." />
+        <LoadingBlock label="Loading dashboard..." />
       </div>
     );
   }
 
   const firstName = (user?.full_name || 'there').split(' ')[0];
-  const dayNumber = record?.work_date?.slice(8, 10) || '';
-  const dayMonth = record?.work_date ? formatDateShort(record.work_date).split(' ')[1] : '';
 
   return (
     <div className="stack">
-      <div className="greeting">
+      <div className="page-head">
         <div>
-          <div className="greeting-eyebrow">
-            <Sparkles size={14} /> {todayLong()}
-          </div>
-          <h1 className="greeting-title">
-            {greetingFor(now.getHours())}, <em>{firstName}</em>
+          <h1 className="page-head-title">
+            {greetingFor(now.getHours())}, {firstName}
           </h1>
-          <p className="greeting-sub">Here&apos;s your workday at a glance. Remember to check out before you leave.</p>
+          <p className="page-head-sub">{todayLong()}</p>
         </div>
         <Link to="/leaves" className="btn btn-ghost">
-          <Plus size={16} /> Apply for leave
+          Apply for leave
         </Link>
       </div>
 
@@ -231,11 +195,11 @@ export default function EmployeeDashboard() {
         <section className="punch-card">
           <div className="punch-top">
             <span className="punch-label">
-              <span className="live-dot" /> Today&apos;s punch card
+              {isCheckedIn ? <span className="live-dot" /> : null}
+              Today&apos;s attendance
             </span>
             <span className="punch-clock">
-              <Clock3 size={14} />
-              {now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+              {now.toLocaleTimeString('en-GB')}
             </span>
           </div>
 
@@ -244,7 +208,7 @@ export default function EmployeeDashboard() {
               {isOnLeave ? (
                 <>
                   <div className="punch-status-title">You&apos;re on approved leave today</div>
-                  <p className="punch-status-text">Enjoy your time off. Check-in will be available again on your next working day.</p>
+                  <p className="punch-status-text">Check-in is disabled today. It will be available again on your next working day.</p>
                 </>
               ) : isDone ? (
                 <>
@@ -265,9 +229,9 @@ export default function EmployeeDashboard() {
                 </>
               ) : (
                 <>
-                  <div className="punch-status-title">Ready to start your day?</div>
+                  <div className="punch-status-title">Not checked in yet</div>
                   <p className="punch-status-text">
-                    Check in now and we&apos;ll start counting your working hours. Four hours or more counts as a full day.
+                    Check in when you start your day. Four hours or more counts as a full day; anything less is a half day.
                   </p>
                 </>
               )}
@@ -275,21 +239,17 @@ export default function EmployeeDashboard() {
 
             <div className="punch-cta">
               {isOnLeave ? (
-                <span className="punch-done">
-                  <CalendarOff size={17} /> On approved leave
-                </span>
+                <span className="punch-done">On approved leave</span>
               ) : isDone ? (
-                <span className="punch-done">
-                  <CheckCircle2 size={17} /> Day complete
-                </span>
+                <span className="punch-done">Day complete</span>
               ) : isCheckedIn ? (
-                <button type="button" className="btn btn-lime" onClick={handleCheckOut} disabled={action === 'check-out'}>
-                  {action === 'check-out' ? <Spinner /> : <LogOut size={18} />}
+                <button type="button" className="btn btn-primary" onClick={handleCheckOut} disabled={action === 'check-out'}>
+                  {action === 'check-out' ? <Spinner light /> : null}
                   {action === 'check-out' ? 'Checking out...' : 'Check out'}
                 </button>
               ) : (
-                <button type="button" className="btn btn-lime" onClick={handleCheckIn} disabled={action === 'check-in'}>
-                  {action === 'check-in' ? <Spinner /> : <LogIn size={18} />}
+                <button type="button" className="btn btn-primary" onClick={handleCheckIn} disabled={action === 'check-in'}>
+                  {action === 'check-in' ? <Spinner light /> : null}
                   {action === 'check-in' ? 'Checking in...' : 'Check in'}
                 </button>
               )}
@@ -314,78 +274,52 @@ export default function EmployeeDashboard() {
           </div>
         </section>
 
-        <section className="card card-pad ring-card">
-          <div className="card-head" style={{ marginBottom: 10 }}>
+        <section className="card card-pad dash-summary">
+          <div className="card-head" style={{ marginBottom: 14 }}>
             <div>
-              <div className="card-title">This month</div>
+              <div className="card-title">Attendance this month</div>
               <div className="card-sub">{monthLabel(month)}</div>
             </div>
             <Link to="/attendance" className="card-link">
-              Details <ArrowRight size={13} />
+              Details
             </Link>
           </div>
-          <div className="ring-body">
-            <div
-              className="attendance-ring"
-              style={{ '--pct': attendancePct, '--ring-color': ringColor }}
-              role="img"
-              aria-label={`Attendance ${attendancePct} percent`}
-            >
-              <div className="attendance-ring-inner">
-                <span className="attendance-ring-value">{attendancePct}%</span>
-                <span className="attendance-ring-label">Attendance</span>
-              </div>
-            </div>
-            <div className="ring-legend">
-              <div className="ring-legend-row">
-                <span className="dot" style={{ background: '#0f8a63' }} /> Present <span className="count">{summary.present_days}</span>
-              </div>
-              <div className="ring-legend-row">
-                <span className="dot" style={{ background: '#e0a13a' }} /> Half day <span className="count">{summary.half_days}</span>
-              </div>
-              <div className="ring-legend-row">
-                <span className="dot" style={{ background: '#5578d4' }} /> On leave <span className="count">{summary.leave_days}</span>
-              </div>
-              <div className="ring-legend-row">
-                <span className="dot" style={{ background: '#e39a95' }} /> Absent <span className="count">{summary.absent_days}</span>
-              </div>
-            </div>
+
+          <div className="summary-pct">{attendancePct}%</div>
+          <div className="summary-caption">
+            Based on {summary.working_days} working day{summary.working_days === 1 ? '' : 's'} so far
           </div>
-          <div className="ring-note">
-            <Info size={14} /> Based on {summary.working_days} working day{summary.working_days === 1 ? '' : 's'} elapsed this month.
+          <div className="progress" style={{ marginTop: 12 }}>
+            <div className="progress-fill" style={{ width: `${Math.min(100, Math.max(0, attendancePct))}%` }} />
+          </div>
+
+          <div className="summary-list">
+            <div className="summary-row">
+              <span>Present</span>
+              <strong>{summary.present_days}</strong>
+            </div>
+            <div className="summary-row">
+              <span>Half day</span>
+              <strong>{summary.half_days}</strong>
+            </div>
+            <div className="summary-row">
+              <span>On leave</span>
+              <strong>{summary.leave_days}</strong>
+            </div>
+            <div className="summary-row">
+              <span>Absent</span>
+              <strong>{summary.absent_days}</strong>
+            </div>
+            <div className="summary-row">
+              <span>Total hours</span>
+              <strong>{formatHours(summary.total_minutes)}</strong>
+            </div>
+            <div className="summary-row">
+              <span>Avg / day</span>
+              <strong>{summary.avg_hours_per_day}h</strong>
+            </div>
           </div>
         </section>
-      </div>
-
-      <div className="stat-grid">
-        <StatCard
-          icon={Clock3}
-          tone="green"
-          label="Hours logged"
-          value={formatHours(summary.total_minutes)}
-          hint={`Avg ${summary.avg_hours_per_day} hrs / worked day`}
-        />
-        <StatCard
-          icon={CalendarCheck}
-          tone="blue"
-          label="Present days"
-          value={summary.present_days}
-          hint={`${summary.half_days} half day${summary.half_days === 1 ? '' : 's'} · ${summary.working_days} working days`}
-        />
-        <StatCard
-          icon={CalendarOff}
-          tone="amber"
-          label="Leave days"
-          value={summary.leave_days}
-          hint={`${counts.approved} approved request${counts.approved === 1 ? '' : 's'} total`}
-        />
-        <StatCard
-          icon={Hourglass}
-          tone="violet"
-          label="Pending requests"
-          value={counts.pending}
-          hint="Awaiting admin review"
-        />
       </div>
 
       <div className="grid-wide">
@@ -393,49 +327,36 @@ export default function EmployeeDashboard() {
           <div className="card-head">
             <div>
               <div className="card-title">Daily hours</div>
-              <div className="card-sub">Time logged each day in {monthLabel(month)}</div>
+              <div className="card-sub">{monthLabel(month)}</div>
             </div>
-            <span className="stat-icon tone-lime" style={{ width: 36, height: 36, borderRadius: 10 }}>
-              <BarChart3 size={18} />
-            </span>
           </div>
           {chartData.length ? (
             <div className="chart-box">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ top: 8, right: 4, left: -16, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="hoursGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#16a377" />
-                      <stop offset="100%" stopColor="#0b6f50" />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid vertical={false} stroke="#eeece5" strokeDasharray="3 3" />
+                  <CartesianGrid vertical={false} stroke="#ececec" />
                   <XAxis
                     dataKey="day"
                     tickLine={false}
-                    axisLine={false}
-                    tick={{ fontSize: 11, fill: '#71807a' }}
+                    axisLine={{ stroke: '#e4e4e4' }}
+                    tick={{ fontSize: 11, fill: '#7a7a7a' }}
                     interval="preserveStartEnd"
                     minTickGap={8}
                   />
                   <YAxis
                     tickLine={false}
                     axisLine={false}
-                    tick={{ fontSize: 11, fill: '#71807a' }}
+                    tick={{ fontSize: 11, fill: '#7a7a7a' }}
                     tickFormatter={(value) => `${value}h`}
                     width={44}
                   />
-                  <Tooltip content={<HoursTooltip />} cursor={{ fill: 'rgba(15, 138, 99, 0.06)' }} />
-                  <Bar dataKey="hours" fill="url(#hoursGradient)" radius={[6, 6, 0, 0]} maxBarSize={24} />
+                  <Tooltip content={<HoursTooltip />} cursor={{ fill: 'rgba(0, 0, 0, 0.04)' }} />
+                  <Bar dataKey="hours" fill="#111111" radius={[2, 2, 0, 0]} maxBarSize={22} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           ) : (
-            <EmptyState
-              icon={BarChart3}
-              title="No hours logged yet"
-              text="Check in and out to see your daily working hours appear here."
-            />
+            <EmptyState title="No hours logged yet" text="Check in and out to see your daily working hours here." />
           )}
         </section>
 
@@ -443,10 +364,10 @@ export default function EmployeeDashboard() {
           <div className="card-head">
             <div>
               <div className="card-title">Recent attendance</div>
-              <div className="card-sub">Your latest check-ins this month</div>
+              <div className="card-sub">{monthLabel(month)}</div>
             </div>
             <Link to="/attendance" className="card-link">
-              View all <ArrowRight size={13} />
+              View all
             </Link>
           </div>
           {recentRecords.length ? (
@@ -476,11 +397,7 @@ export default function EmployeeDashboard() {
               ))}
             </div>
           ) : (
-            <EmptyState
-              icon={CalendarCheck}
-              title="Nothing here yet"
-              text="Your attendance for this month will appear once you check in."
-            />
+            <EmptyState title="Nothing here yet" text="Your attendance for this month will appear once you check in." />
           )}
         </section>
       </div>
@@ -489,23 +406,22 @@ export default function EmployeeDashboard() {
         <div className="card-head">
           <div>
             <div className="card-title">Recent leave requests</div>
-            <div className="card-sub">Track the status of your latest applications</div>
+            <div className="card-sub">Status of your latest applications</div>
           </div>
           <Link to="/leaves" className="card-link">
-            View all <ArrowRight size={13} />
+            View all
           </Link>
         </div>
         {recentLeaves.length ? (
           <div className="request-list">
             {recentLeaves.map((leave) => (
               <div className="request-item" key={leave.id}>
-                <Avatar name={user?.full_name || ''} size={36} />
                 <div className="request-item-main">
                   <div className="request-item-head">
-                    <span className={`type-tag type-${leave.leave_type}`}>{LEAVE_TYPE_LABELS[leave.leave_type]} leave</span>
+                    <span className="type-tag">{LEAVE_TYPE_LABELS[leave.leave_type]} leave</span>
                     <span className="request-item-name">{formatDateRange(leave.start_date, leave.end_date)}</span>
                     <span className="muted small">
-                      · {leave.total_days} day{leave.total_days === 1 ? '' : 's'}
+                      {leave.total_days} day{leave.total_days === 1 ? '' : 's'}
                     </span>
                   </div>
                   <div className="request-item-reason">{leave.reason}</div>
@@ -519,12 +435,11 @@ export default function EmployeeDashboard() {
           </div>
         ) : (
           <EmptyState
-            icon={CalendarOff}
             title="No leave requests yet"
             text="Need a day off? Apply for leave and your admin will review it."
             action={
               <Link to="/leaves" className="btn btn-primary btn-sm">
-                <Plus size={15} /> Apply for leave
+                Apply for leave
               </Link>
             }
           />

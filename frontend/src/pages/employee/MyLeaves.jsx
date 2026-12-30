@@ -336,7 +336,7 @@ export default function MyLeaves() {
                 <span>{formatDateRange(form.start_date, form.end_date)}</span>
               </div>
             ) : previewDays === 0 ? (
-              <div className="day-preview" style={{ background: 'var(--amber-soft)', borderColor: '#f0d9ad', color: '#8a5a10' }}>
+              <div className="day-preview" style={{ }}>
                 <span>The selected range has no working days (Mon–Fri). Please pick another date.</span>
               </div>
             ) : null
@@ -386,7 +386,7 @@ export default function MyLeaves() {
         }
       >
         {cancelTarget ? (
-          <div className="request-item" style={{ background: 'var(--surface-soft)' }}>
+          <div className="request-item">
             <div className="request-item-main">
               <div className="request-item-head">
                 <span className={`type-tag type-${cancelTarget.leave_type}`}>

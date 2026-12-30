@@ -5,7 +5,7 @@ export const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('attendly_token');
+  const token = sessionStorage.getItem('attendly_token');
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
@@ -15,8 +15,8 @@ api.interceptors.response.use(
   (error) => {
     const isLoginRequest = error.config?.url?.includes('/auth/login');
     if (error.response?.status === 401 && !isLoginRequest) {
-      localStorage.removeItem('attendly_token');
-      localStorage.removeItem('attendly_user');
+      sessionStorage.removeItem('attendly_token');
+      sessionStorage.removeItem('attendly_user');
       if (!window.location.pathname.startsWith('/login')) {
         window.location.assign('/login');
       }

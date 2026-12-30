@@ -5,7 +5,7 @@ const AuthContext = createContext(null);
 
 function readStoredUser() {
   try {
-    const raw = localStorage.getItem('attendly_user');
+    const raw = sessionStorage.getItem('attendly_user');
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
@@ -13,9 +13,9 @@ function readStoredUser() {
 }
 
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState(() => localStorage.getItem('attendly_token'));
+  const [token, setToken] = useState(() => sessionStorage.getItem('attendly_token'));
   const [user, setUser] = useState(readStoredUser);
-  const [initializing, setInitializing] = useState(Boolean(localStorage.getItem('attendly_token')));
+  const [initializing, setInitializing] = useState(Boolean(sessionStorage.getItem('attendly_token')));
 
   useEffect(() => {
     let cancelled = false;
@@ -28,7 +28,7 @@ export function AuthProvider({ children }) {
       .then((response) => {
         if (cancelled) return;
         setUser(response.data.user);
-        localStorage.setItem('attendly_user', JSON.stringify(response.data.user));
+        sessionStorage.setItem('attendly_user', JSON.stringify(response.data.user));
       })
       .catch(() => {
       })
@@ -44,16 +44,16 @@ export function AuthProvider({ children }) {
     const login = async (email, password) => {
       const response = await api.post('/auth/login', { email, password });
       const { token: newToken, user: newUser } = response.data;
-      localStorage.setItem('attendly_token', newToken);
-      localStorage.setItem('attendly_user', JSON.stringify(newUser));
+      sessionStorage.setItem('attendly_token', newToken);
+      sessionStorage.setItem('attendly_user', JSON.stringify(newUser));
       setToken(newToken);
       setUser(newUser);
       return newUser;
     };
 
     const logout = () => {
-      localStorage.removeItem('attendly_token');
-      localStorage.removeItem('attendly_user');
+      sessionStorage.removeItem('attendly_token');
+      sessionStorage.removeItem('attendly_user');
       setToken(null);
       setUser(null);
     };

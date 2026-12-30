@@ -173,7 +173,7 @@ async function main() {
   await mobilePage.waitForURL('**/dashboard');
   await mobilePage.locator('.punch-card').waitFor();
   await settle(mobilePage, 1800);
-  await capture(mobilePage, '13-mobile-employee-dashboard.png');
+  await capture(mobilePage, '13-mobile-employee-dashboard.png', { fullPage: false });
   await mobile.close();
 
   await browser.close();
